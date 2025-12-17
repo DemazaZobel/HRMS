@@ -1,0 +1,33 @@
+import React from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+import Login from "./components/Login";
+import Signup from "./components/Signup";
+import AdminLayout from "./components/AdminLayout";
+import EmployeeTable from "./components/EmployeeTable";
+import Departments from "./components/DepartmentTable";
+import Roles from "./components/Roles";
+import EmployeeProfile from "./components/EmployeeProfile";
+function App() {
+  return (
+    <Routes>
+      {/* Public routes */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route path="/employee-profile" element={<EmployeeProfile />} />
+
+      {/* Admin routes */}
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<Navigate to="employees" />} /> {/* Redirect /admin to /admin/employees */}
+        <Route path="employees" element={<EmployeeTable employees={[]} />} />
+        <Route path="departments" element={<Departments />} />
+        {/* <Route path="positions" element={<Positions />} /> */}
+        <Route path="roles" element={<Roles />} />
+      </Route>
+
+      {/* Redirect unknown routes */}
+      <Route path="*" element={<Navigate to="/login" />} />
+    </Routes>
+  );
+}
+
+export default App;
