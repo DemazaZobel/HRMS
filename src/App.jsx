@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Login from "./components/Login";
 import Signup from "./components/Signup";
 import AdminLayout from "./components/AdminLayout";
+import AdminDashboardHome from "./components/AdminDashboardHome";
 import EmployeeTable from "./components/EmployeeTable";
 import Departments from "./components/DepartmentTable";
 import Roles from "./components/Roles";
@@ -17,8 +18,8 @@ function App() {
 
       {/* Admin routes */}
       <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<Navigate to="employees" />} /> {/* Redirect /admin to /admin/employees */}
-        <Route path="employees" element={<EmployeeTable employees={[]} />} />
+        <Route index element={<AdminDashboardHome />} />
+        <Route path="employees" element={<EmployeeTable />} />
         <Route path="departments" element={<Departments />} />
         {/* <Route path="positions" element={<Positions />} /> */}
         <Route path="roles" element={<Roles />} />

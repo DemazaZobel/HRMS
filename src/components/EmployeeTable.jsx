@@ -10,14 +10,16 @@ import {
   useDeleteProfile,
 } from "../api/employeeProfile";
 
-// User Queries
+// User & Department Queries
 import { useCreateUser } from "../api/user";
+import { useDepartments } from "../api/department";
 
 const EmployeeDashboard = () => {
   const queryClient = useQueryClient();
 
   // Fetch all employees
   const { data: employees = [], isLoading, isError } = useEmployeeProfiles();
+  const { data: departments = [] } = useDepartments();
 
   // Mutations
   const createProfileMutation = useCreateProfile();
@@ -33,7 +35,6 @@ const EmployeeDashboard = () => {
   const [form, setForm] = useState({
     username: "",
     email: "",
-    password: "",
     department_id: "",
     position: "",
     salary: "",
@@ -47,13 +48,13 @@ const EmployeeDashboard = () => {
   const handleAdd = async (e) => {
     e.preventDefault();
     try {
-      // 1️⃣ Create User
+      // 1️⃣ Create User (password is generated server-side)
       const newUser = await createUserMutation.mutateAsync({
         username: form.username,
         email: form.email,
-        password: form.password,
         roles: ["Employee"], // default role
       });
+      console.log("Temp password for new user:", newUser.generatedPassword);
 
       // 2️⃣ Create Employee Profile
       await createProfileMutation.mutateAsync({
@@ -69,7 +70,6 @@ const EmployeeDashboard = () => {
       setForm({
         username: "",
         email: "",
-        password: "",
         department_id: "",
         position: "",
         salary: "",
@@ -202,23 +202,20 @@ const EmployeeDashboard = () => {
                 type="email"
                 required
               />
-              <input
-                name="password"
-                placeholder="Password"
-                value={form.password}
-                onChange={handleChange}
-                className="w-full border px-3 py-2 rounded"
-                type="password"
-                required
-              />
-              <input
+              <select
                 name="department_id"
-                placeholder="Department ID"
                 value={form.department_id}
                 onChange={handleChange}
                 className="w-full border px-3 py-2 rounded"
                 required
-              />
+              >
+                <option value="">Select Department</option>
+                {departments.map((dept) => (
+                  <option key={dept.id} value={dept.id}>
+                    {dept.name}
+                  </option>
+                ))}
+              </select>
               <input
                 name="position"
                 placeholder="Position"

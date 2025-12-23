@@ -2,12 +2,22 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "./axios";
 
 
-// Fetch all users
+// Fetch all users (admin)
 export const useUsers = () =>
   useQuery({
     queryKey: ["users"],
     queryFn: async () => {
       const res = await api.get("/users");
+      return res.data;
+    },
+  });
+
+// Fetch share targets for documents (basic list of users)
+export const useShareTargets = () =>
+  useQuery({
+    queryKey: ["shareTargets"],
+    queryFn: async () => {
+      const res = await api.get("/users/share-targets");
       return res.data;
     },
   });
