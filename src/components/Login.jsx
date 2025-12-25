@@ -35,7 +35,7 @@ const Login = () => {
         if (roles.includes("Admin")) navigate("/admin");
         else if (roles.includes("Manager")) navigate("/manager-dashboard");
         else if (roles.includes("Employee")) navigate("/employee-profile");
-        else navigate("/login"); // fallback
+        else navigate("/"); // fallback to public home
       },
       onError: (err) => {
         if (err.response?.data?.message) setError(err.response.data.message);

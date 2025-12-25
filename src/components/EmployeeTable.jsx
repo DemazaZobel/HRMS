@@ -13,12 +13,14 @@ import {
 // User & Department Queries
 import { useCreateUser } from "../api/user";
 import { useDepartments } from "../api/department";
+import { useUsersWithRoles } from "../api/roles";
 
 const EmployeeDashboard = () => {
   const queryClient = useQueryClient();
 
   // Fetch all employees
   const { data: employees = [], isLoading, isError } = useEmployeeProfiles();
+  const { data: usersWithRoles = [] } = useUsersWithRoles();
   const { data: departments = [] } = useDepartments();
 
   // Mutations
@@ -38,6 +40,7 @@ const EmployeeDashboard = () => {
     department_id: "",
     position: "",
     salary: "",
+    manager_id: "",
     sensitivityLevel: "Internal",
   });
 
@@ -60,6 +63,7 @@ const EmployeeDashboard = () => {
       await createProfileMutation.mutateAsync({
         user_id: newUser.id,
         department_id: form.department_id,
+        manager_id: form.manager_id || null,
         position: form.position,
         salary: form.salary || null,
         sensitivityLevel: form.sensitivityLevel,
@@ -73,6 +77,7 @@ const EmployeeDashboard = () => {
         department_id: "",
         position: "",
         salary: "",
+        manager_id: "",
         sensitivityLevel: "Internal",
       });
 
@@ -90,6 +95,7 @@ const EmployeeDashboard = () => {
         id: currentEmployee.id,
         data: {
           department_id: form.department_id,
+          manager_id: form.manager_id || null,
           position: form.position,
           salary: form.salary || null,
           sensitivityLevel: form.sensitivityLevel,
@@ -137,6 +143,7 @@ const EmployeeDashboard = () => {
             <th className="px-4 py-2 border">Email</th>
             <th className="px-4 py-2 border">Department</th>
             <th className="px-4 py-2 border">Position</th>
+            <th className="px-4 py-2 border">Manager</th>
             <th className="px-4 py-2 border">Salary</th>
             <th className="px-4 py-2 border">Actions</th>
           </tr>
@@ -148,7 +155,11 @@ const EmployeeDashboard = () => {
               <td className="px-4 py-2 border">{emp.profileUser?.email || "N/A"}</td>
               <td className="px-4 py-2 border">{emp.profileDepartment?.name || "N/A"}</td>
               <td className="px-4 py-2 border">{emp.position || "N/A"}</td>
-              <td className="px-4 py-2 border">{emp.salary || "N/A"}</td>
+              <td className="px-4 py-2 border">{emp.profileManager?.username || "Not Assigned"}</td>
+              <td className="px-4 py-2 border">
+                <span className="text-green-600 font-bold">${emp.salary || "N/A"}</span>
+                <span className="text-xs text-gray-500 ml-2">[MAC: HR/Admin only]</span>
+              </td>
               <td className="px-4 py-2 border space-x-2">
                 <button
                   className="bg-yellow-400 px-2 py-1 rounded"
@@ -160,6 +171,7 @@ const EmployeeDashboard = () => {
                       department_id: emp.profileDepartment?.id || "",
                       position: emp.position || "",
                       salary: emp.salary || "",
+                      manager_id: emp.manager_id || "",
                       sensitivityLevel: emp.sensitivityLevel || "Internal",
                     });
                     setShowEdit(true);
@@ -232,6 +244,24 @@ const EmployeeDashboard = () => {
                 className="w-full border px-3 py-2 rounded"
                 type="number"
               />
+              <select
+                name="manager_id"
+                value={form.manager_id || ""}
+                onChange={handleChange}
+                className="w-full border px-3 py-2 rounded"
+              >
+                <option value="">Select Manager (Optional)</option>
+                {usersWithRoles?.filter(u => {
+                  const userRoles = u.roles || [];
+                  return Array.isArray(userRoles) 
+                    ? userRoles.some(r => (typeof r === 'string' ? r : r.name) === 'Manager')
+                    : false;
+                }).map((manager) => (
+                  <option key={manager.id} value={manager.id}>
+                    {manager.username} ({manager.email})
+                  </option>
+                ))}
+              </select>
               <button
                 type="submit"
                 className="bg-green-500 text-white px-4 py-2 rounded"
